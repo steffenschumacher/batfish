@@ -47,20 +47,6 @@ USER batfish
 
 EXPOSE 9996
 
-ENTRYPOINT [
-  "java",
-  "-XX:+UseContainerSupport",
-  "-XX:MaxRAMPercentage=80",
-  "-Dlog4j2.configurationFile=/opt/batfish/log4j2.yaml",
-  "-jar",
-  "/opt/batfish/allinone_main_deploy.jar"
-]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=80", "-Dlog4j2.configurationFile=/opt/batfish/log4j2.yaml", "-jar", "/opt/batfish/allinone_main_deploy.jar"]
 
-CMD [
-  "-runclient",
-  "false",
-  "-loglevel",
-  "warn",
-  "-coordinatorargs",
-  "-templatedirs /opt/batfish/questions -containerslocation /data/containers"
-]
+CMD ["-runclient", "false", "-loglevel", "warn", "-coordinatorargs", "-templatedirs /opt/batfish/questions -containerslocation /data/containers"]
