@@ -241,14 +241,29 @@ To build Docker images locally:
 
 ### Building a local Docker image from this checkout
 
-This repository also includes a top-level `Dockerfile` that builds a Batfish service image directly from the current checkout.
+This repository also includes a top-level `Dockerfile` that builds a Batfish service image from a prebuilt `allinone_main_deploy.jar`.
 
-```bash
-docker build -t batfish-local .
-docker run --rm -p 9996:9996 -v batfish-data:/data batfish-local
-```
+1. Build the deploy jar with Bazel:
+   ```bash
+   bazel build //projects/allinone:allinone_main_deploy.jar
+   ```
 
-The image builds `//projects/allinone:allinone_main_deploy.jar` with Bazelisk, then runs the Batfish all-in-one entry point with the local `questions/` templates and a writable `/data/containers` directory.
+2. Stage the image inputs in a temporary directory:
+   ```bash
+   mkdir -p /tmp/batfish-image
+   cp bazel-bin/projects/allinone/allinone_main_deploy.jar /tmp/batfish-image/
+   cp -R questions /tmp/batfish-image/
+   cp tools/log4j2.yaml /tmp/batfish-image/
+   cp Dockerfile /tmp/batfish-image/
+   ```
+
+3. Build and run the image:
+   ```bash
+   docker build -t batfish-local /tmp/batfish-image
+   docker run --rm -p 9996:9996 -v batfish-data:/data batfish-local
+   ```
+
+The container runs the Batfish all-in-one entry point with the local `questions/` templates and a writable `/data/containers` directory.
 
 ### Building images via GitHub actions
 
