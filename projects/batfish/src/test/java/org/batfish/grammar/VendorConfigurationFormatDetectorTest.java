@@ -9,6 +9,7 @@ import static org.batfish.datamodel.ConfigurationFormat.CHECK_POINT_GATEWAY;
 import static org.batfish.datamodel.ConfigurationFormat.CISCO_IOS;
 import static org.batfish.datamodel.ConfigurationFormat.CISCO_IOS_XR;
 import static org.batfish.datamodel.ConfigurationFormat.CISCO_NX;
+import static org.batfish.datamodel.ConfigurationFormat.COMPILED_POLICY;
 import static org.batfish.datamodel.ConfigurationFormat.CUMULUS_CONCATENATED;
 import static org.batfish.datamodel.ConfigurationFormat.F5_BIGIP_STRUCTURED;
 import static org.batfish.datamodel.ConfigurationFormat.FLAT_JUNIPER;
@@ -36,6 +37,14 @@ import org.junit.runners.JUnit4;
 /** Tests of {@link VendorConfigurationFormatDetector}. */
 @RunWith(JUnit4.class)
 public class VendorConfigurationFormatDetectorTest {
+  @Test
+  public void testCompiledPolicy() {
+    assertThat(
+        identifyConfigurationFormat(
+            "{\"schemaVersion\":\"1.0\",\"compiler\":{},\"nodes\":[],\"compatibility\":{}}"),
+        equalTo(COMPILED_POLICY));
+  }
+
   @Test
   public void testA10() {
     String fileText =

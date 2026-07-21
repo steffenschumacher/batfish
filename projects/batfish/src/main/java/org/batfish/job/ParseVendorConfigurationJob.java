@@ -67,6 +67,7 @@ import org.batfish.grammar.palo_alto.PaloAltoCombinedParser;
 import org.batfish.grammar.palo_alto.PaloAltoControlPlaneExtractor;
 import org.batfish.grammar.silent_syntax.SilentSyntaxCollection;
 import org.batfish.main.Batfish;
+import org.batfish.representation.compiled_policy.CompiledPolicyConfiguration;
 import org.batfish.representation.host.HostConfiguration;
 import org.batfish.vendor.VendorConfiguration;
 import org.batfish.vendor.a10.grammar.A10CombinedParser;
@@ -363,6 +364,20 @@ public class ParseVendorConfigurationJob extends BatfishJob<ParseVendorConfigura
           vc = extractor.getVendorConfiguration();
           vc.setFilename(filename);
           break;
+        }
+
+      case COMPILED_POLICY:
+        {
+          Entry<String, String> fileEntry = Iterables.getOnlyElement(_fileTexts.entrySet());
+          try {
+            return CompiledPolicyConfiguration.fromJson(fileEntry.getKey(), fileEntry.getValue());
+          } catch (Exception e) {
+            throw new BatfishException(
+                String.format(
+                    "Failed to load compiled-policy file '%s': %s",
+                    fileEntry.getKey(), e.getMessage()),
+                e);
+          }
         }
 
       case F5_BIGIP_STRUCTURED:

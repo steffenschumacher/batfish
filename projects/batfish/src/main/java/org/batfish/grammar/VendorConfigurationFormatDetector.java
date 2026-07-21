@@ -41,6 +41,9 @@ public final class VendorConfigurationFormatDetector {
   private static final Pattern CUMULUS_CONCATENATED_PATTERN =
       Pattern.compile("(?m)^# This file describes the network interfaces");
   private static final Pattern CUMULUS_NCLU_PATTERN = Pattern.compile("(?m)^net del all$");
+  private static final Pattern COMPILED_POLICY_PATTERN =
+      Pattern.compile(
+          "(?s)\\\"schemaVersion\\\"\\s*:\\s*\\\"[0-9]+\\.[0-9]+\\\".*\\\"nodes\\\"\\s*:");
   private static final Pattern F5_HOSTNAME_PATTERN = Pattern.compile("(?m)^tmsh .*$");
   private static final Pattern F5_BIGIP_STRUCTURED_HEADER_PATTERN =
       Pattern.compile("(?m)^#TMSH-VERSION: .*$");
@@ -227,6 +230,14 @@ public final class VendorConfigurationFormatDetector {
       return ConfigurationFormat.CUMULUS_NCLU;
     }
     return null;
+  }
+
+  private @Nullable ConfigurationFormat checkCompiledPolicy() {
+    return fileTextMatches(COMPILED_POLICY_PATTERN)
+            && _fileText.contains("\"compiler\"")
+            && _fileText.contains("\"compatibility\"")
+        ? ConfigurationFormat.COMPILED_POLICY
+        : null;
   }
 
   private @Nullable ConfigurationFormat checkEmpty() {
@@ -503,6 +514,7 @@ public final class VendorConfigurationFormatDetector {
   private ConfigurationFormat identifyConfigurationFormat() {
     ConfigurationFormat format = checkEmpty();
     format = (format == null) ? checkBatfish() : format;
+    format = (format == null) ? checkCompiledPolicy() : format;
     format = (format == null) ? checkRancid() : format;
 
     // Heuristics are somewhat brittle. This function adds information about which configuration

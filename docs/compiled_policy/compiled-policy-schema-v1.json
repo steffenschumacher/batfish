@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://batfish.org/schema/compiled-policy/1.0",
+  "title": "Batfish compiled policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "snapshotId", "compiler", "nodes", "compatibility"],
+  "properties": {
+    "schemaVersion": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "snapshotId": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}}
+    },
+    "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}},
+    "layer1Edges": {"type": "array", "items": {"$ref": "#/$defs/layer1Edge"}},
+    "compatibility": {"$ref": "#/$defs/compatibility"}
+  },
+  "$defs": {
+    "ipSpace": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["type", "value"], "properties": {"type": {"const": "ip"}, "value": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "value"], "properties": {"type": {"const": "prefix"}, "value": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "name"], "properties": {"type": {"const": "reference"}, "name": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "members"], "properties": {"type": {"const": "union"}, "members": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ipSpace"}}}}
+      ]
+    },
+    "sourceRule": {"type": "object", "additionalProperties": true, "required": ["id"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "type": {"type": "string"}}},
+    "sourceObject": {"type": "object", "additionalProperties": true, "required": ["id"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "type": {"type": "string"}}},
+    "portRange": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 65535}, {"type": "object", "additionalProperties": false, "required": ["start", "end"], "properties": {"start": {"type": "integer", "minimum": 0, "maximum": 65535}, "end": {"type": "integer", "minimum": 0, "maximum": 65535}}}]},
+    "layer1Endpoint": {"type": "object", "additionalProperties": false, "required": ["node", "interface"], "properties": {"node": {"type": "string"}, "interface": {"type": "string"}}},
+    "layer1Edge": {"type": "object", "additionalProperties": false, "required": ["id", "endpoint1", "endpoint2"], "properties": {"id": {"type": "string"}, "endpoint1": {"$ref": "#/$defs/layer1Endpoint"}, "endpoint2": {"$ref": "#/$defs/layer1Endpoint"}}},
+    "aclLine": {
+      "type": "object", "additionalProperties": true,
+      "required": ["id", "lineOrder", "action", "sourceIpSpace", "destinationIpSpace", "description", "compilationRole", "primarySourceRule"],
+      "properties": {
+        "id": {"type": "string"}, "lineOrder": {"type": "integer", "minimum": 0}, "action": {"enum": ["PERMIT", "DENY"]},
+        "sourceIpSpace": {"$ref": "#/$defs/ipSpace"}, "destinationIpSpace": {"$ref": "#/$defs/ipSpace"},
+        "ipProtocol": {"enum": ["TCP", "UDP", "ICMP"]},
+        "sourcePorts": {"type": "array", "items": {"$ref": "#/$defs/portRange"}}, "destinationPorts": {"type": "array", "items": {"$ref": "#/$defs/portRange"}},
+        "description": {"type": "string", "minLength": 1},
+        "compilationRole": {"enum": ["PRIMARY_FORWARD", "STATEFUL_RETURN_APPROXIMATION", "RELATED_TRAFFIC_APPROXIMATION", "DEFAULT_DENY", "GENERATED_INFRASTRUCTURE_RULE", "OTHER_DERIVED_RULE"]},
+        "primarySourceRule": {"$ref": "#/$defs/sourceRule"}, "sourceObjects": {"type": "array", "items": {"$ref": "#/$defs/sourceObject"}},
+        "derivedFromGeneratedRuleIds": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "node": {
+      "type": "object", "additionalProperties": true,
+      "required": ["id", "hostname", "sourcePlatform", "syntheticRole", "vrfs", "interfaces", "ipSpaces", "acls"],
+      "properties": {
+        "id": {"type": "string"}, "hostname": {"type": "string"},
+        "sourcePlatform": {"enum": ["GENERIC", "CISCO_ACI", "NUTANIX_FLOW", "VMWARE_NSX_T"]},
+        "syntheticRole": {"enum": ["GENERIC_POLICY_BOUNDARY", "ACI_CONTRACT_BOUNDARY", "DISTRIBUTED_FIREWALL", "GATEWAY_FIREWALL", "VIRTUAL_ROUTER"]},
+        "sourceInstance": {"type": "object"},
+        "provenance": {"type": "object"},
+        "vrfs": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}},
+        "interfaces": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "vrf": {"type": "string"}, "address": {"type": "string"}, "addresses": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "incomingFilter": {"type": "string"}, "outgoingFilter": {"type": "string"}}}},
+        "ipSpaces": {"type": "array", "items": {"type": "object", "required": ["name", "value"], "properties": {"name": {"type": "string"}, "value": {"$ref": "#/$defs/ipSpace"}}}},
+        "acls": {"type": "array", "items": {"type": "object", "required": ["name", "lines"], "properties": {"name": {"type": "string"}, "lines": {"type": "array", "items": {"$ref": "#/$defs/aclLine"}}}}},
+        "staticRoutes": {"type": "array", "items": {"type": "object", "required": ["network"], "properties": {"network": {"type": "string"}, "vrf": {"type": "string"}, "nextHopIp": {"type": "string"}, "nextHopInterface": {"type": "string"}, "administrativeCost": {"type": "integer", "minimum": 1}}}}
+      }
+    },
+    "compatibility": {
+      "type": "object", "additionalProperties": false,
+      "required": ["supportedFeatures", "partiallySupportedFeatures", "unsupportedFeatures", "warnings"],
+      "properties": {
+        "supportedFeatures": {"type": "array", "items": {"type": "string"}},
+        "partiallySupportedFeatures": {"type": "array", "items": {"type": "string"}},
+        "unsupportedFeatures": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

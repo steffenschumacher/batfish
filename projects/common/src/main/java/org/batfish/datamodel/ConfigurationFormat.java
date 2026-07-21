@@ -15,6 +15,7 @@ public enum ConfigurationFormat {
   CISCO_IOS("cisco"),
   CISCO_IOS_XR("cisco"),
   CISCO_NX("cisco"),
+  COMPILED_POLICY("compiled_policy"),
   CUMULUS_CONCATENATED("cumulus_concatenated"),
   CUMULUS_NCLU("cumulus_nclu"),
   EMPTY("empty"),
