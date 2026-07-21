@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.codex
+bazel-*
+.cache
+.idea
+*.iml
+*.swp
+*.swo
+*.log
+*.tmp
+*.class
+*.jar
+*.pyc
+__pycache__/

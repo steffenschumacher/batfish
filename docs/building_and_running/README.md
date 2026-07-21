@@ -239,6 +239,17 @@ To build Docker images locally:
 
 **Note**: The Docker build process pulls pre-built JAR files from Maven Central or builds them from the batfish/batfish repository. See the [docker repository](https://github.com/batfish/docker) for detailed build instructions.
 
+### Building a local Docker image from this checkout
+
+This repository also includes a top-level `Dockerfile` that builds a Batfish service image directly from the current checkout.
+
+```bash
+docker build -t batfish-local .
+docker run --rm -p 9996:9996 -v batfish-data:/data batfish-local
+```
+
+The image builds `//projects/allinone:allinone_main_deploy.jar` with Bazelisk, then runs the Batfish all-in-one entry point with the local `questions/` templates and a writable `/data/containers` directory.
+
 ### Building images via GitHub actions
 
 The Batfish repository does not directly build Docker images via GitHub Actions. Instead:
