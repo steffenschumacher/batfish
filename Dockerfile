@@ -26,7 +26,9 @@ RUN curl -fsSL \
 
 COPY . .
 
-RUN bazelisk build "${BAZEL_TARGET}"
+RUN --mount=type=cache,target=/root/.cache \
+    --mount=type=cache,target=/root/.cache/bazelisk \
+    bazelisk build "${BAZEL_TARGET}"
 
 FROM eclipse-temurin:25-jre-jammy AS runtime
 
