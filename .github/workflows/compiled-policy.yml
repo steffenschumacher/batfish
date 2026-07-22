@@ -1,0 +1,64 @@
+name: Compiled-policy validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/compiled-policy.yml"
+      - "docs/compiled_policy/**"
+      - "projects/batfish/src/main/java/org/batfish/grammar/VendorConfigurationFormatDetector.java"
+      - "projects/batfish/src/main/java/org/batfish/job/ParseVendorConfigurationJob.java"
+      - "projects/batfish/src/main/java/org/batfish/representation/compiled_policy/**"
+      - "projects/batfish/src/test/java/org/batfish/grammar/VendorConfigurationFormatDetectorTest.java"
+      - "projects/batfish/src/test/java/org/batfish/representation/compiled_policy/**"
+      - "projects/batfish/src/test/resources/org/batfish/representation/compiled_policy/**"
+      - "projects/common/src/main/java/org/batfish/datamodel/ConfigurationFormat.java"
+      - "projects/common/src/main/java/org/batfish/datamodel/DeviceModel.java"
+      - "tools/compiled_policy/**"
+  push:
+    branches:
+      - vendor-neutral
+    paths:
+      - ".github/workflows/compiled-policy.yml"
+      - "docs/compiled_policy/**"
+      - "projects/batfish/src/main/java/org/batfish/grammar/VendorConfigurationFormatDetector.java"
+      - "projects/batfish/src/main/java/org/batfish/job/ParseVendorConfigurationJob.java"
+      - "projects/batfish/src/main/java/org/batfish/representation/compiled_policy/**"
+      - "projects/batfish/src/test/java/org/batfish/grammar/VendorConfigurationFormatDetectorTest.java"
+      - "projects/batfish/src/test/java/org/batfish/representation/compiled_policy/**"
+      - "projects/batfish/src/test/resources/org/batfish/representation/compiled_policy/**"
+      - "projects/common/src/main/java/org/batfish/datamodel/ConfigurationFormat.java"
+      - "projects/common/src/main/java/org/batfish/datamodel/DeviceModel.java"
+      - "tools/compiled_policy/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    # Keep this on an isolated GitHub-hosted runner while this repository is public.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache Bazelisk
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/bazelisk
+          key: ${{ runner.os }}-bazelisk-${{ hashFiles('.bazelversion') }}
+      - name: Cache Bazel
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/bazel
+          key: ${{ runner.os }}-compiled-policy-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'maven_install.json') }}
+          restore-keys: |
+            ${{ runner.os }}-compiled-policy-
+      - name: Run compiled-policy simulations
+        run: ./tools/compiled_policy/smoke_test.sh
